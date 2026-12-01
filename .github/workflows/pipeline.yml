@@ -28,6 +28,9 @@ jobs:
       - name: SCA - npm audit
         run: npm audit --audit-level=high
 
+      - name: Contenedor - Trivy (config)
+        run: docker run --rm -v "$PWD":/src aquasec/trivy:0.58.1 config --exit-code 1 --severity HIGH,CRITICAL /src
+
       - name: SAST - Semgrep
         run: |
           pip install semgrep
@@ -37,3 +40,12 @@ jobs:
         uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: DAST - levantar la app
+        run: |
+          node app.js &
+          sleep 3
+          curl -sf "http://localhost:3000/total?p=10&c=2"
+
+      - name: DAST - OWASP ZAP baseline
+        run: docker run --rm --network host ghcr.io/zaproxy/zaproxy:stable zap-baseline.py -t http://localhost:3000 -I
