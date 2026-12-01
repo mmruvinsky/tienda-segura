@@ -1,4 +1,6 @@
 const express = require("express");
+// Sin CSRF a propósito: la app solo expone GET /total, que no modifica estado.
+// nosemgrep: javascript.express.security.audit.express-check-csurf-middleware-usage.express-check-csurf-middleware-usage
 const app = express();
 
 const total = (precio, cant, desc) => precio * cant * (1 - desc);
